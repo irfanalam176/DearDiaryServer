@@ -120,8 +120,8 @@ console.log(username);
 };
 
 export const updateCode=async(req,res)=>{
-    const{username} = req.params
-    const{code,question,answer} = req.body
+  const{username} = req.params
+  const{code,question,answer} = req.body
     
     const sql = `UPDATE lock_table SET code=?,question=?,answer=? WHERE username = ?`
     try{
@@ -140,3 +140,34 @@ export const updateCode=async(req,res)=>{
   }
     
 }
+export const syncDeleteOffline = async (req, res) => {
+  
+  try {
+    const data = req.body;
+    let deletedCount = 0;
+    let notFound = [];
+
+    for (const item of data) {
+      const { table_name, note_id } = item;
+      const query = `DELETE FROM \`${table_name}\` WHERE id = ?`;
+      const [result] = await db.execute(query, [note_id]);
+
+      if (result.affectedRows > 0) {
+        deletedCount++;
+      } else {
+        notFound.push({ table_name, note_id });
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `${deletedCount} record(s) deleted`,
+      notFound
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: 'Database error' });
+  }
+};
+
+

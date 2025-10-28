@@ -10,7 +10,7 @@ export async function register(req, res) {
         const passwordHash = await bcrypt.hash(password, parseInt(saltRound));
 
         const sql = "INSERT INTO users(username, password_hash) VALUES (?, ?)";
-        const [response] = await db.execute(sql, [username, passwordHash]);
+        const [response] = await db.execute(sql, [username.trim(), passwordHash]);
 
         if (response.affectedRows > 0) {
             return res.status(200).json({ message: "User registered" });
@@ -27,8 +27,9 @@ export async function register(req, res) {
 export async function login(req, res) {
     const { username, password } = req.body;
     try {
+        
             const checkUser =  `SELECT * FROM users WHERE username = ?`
-            const [response] = await db.execute(checkUser,[username])
+            const [response] = await db.execute(checkUser,[username.trim()])
             
             if(response.length==0){
                 return res.status(404).json({message:"user not found"})
